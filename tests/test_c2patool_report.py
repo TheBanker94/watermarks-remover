@@ -99,10 +99,15 @@ def test_missing_c2patool_is_reported_unavailable(monkeypatch, tmp_path):
 # c2patool exits non-zero both when an asset carries no manifest and when the
 # binary itself fails, so the exit code alone cannot separate the two. The
 # interpretation therefore has to key off whether c2patool actually answered
-# the question. Real-world trigger: the published Docker image pins a
-# multi-arch base digest, so on an arm64 host it resolves to linux/arm64 while
-# the Dockerfile still installs the x86_64-unknown-linux-gnu c2patool release
-# (upstream ships no linux-aarch64 build). The binary then dies before main().
+# the question. Real-world trigger: the Docker image pins a multi-arch base
+# digest, so on an arm64 host it resolves to linux/arm64, and the Dockerfile
+# used to install the x86_64-unknown-linux-gnu c2patool release there
+# regardless (upstream ships no linux-aarch64 build). The binary then died
+# before main(). service/Dockerfile now builds c2patool from crates.io on
+# arm64 and keeps the checksum-pinned release only on amd64, so that
+# particular trigger is gone -- but the guarantee below is what keeps ANY
+# unusable binary (missing loader, seccomp kill, OOM) from reading as a clean
+# verdict, so it is asserted independently of how the image is built.
 
 ROSETTA_CRASH = "rosetta error: failed to open elf at /lib64/ld-linux-x86-64.so.2\n"
 

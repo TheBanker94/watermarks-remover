@@ -148,6 +148,11 @@ services:
       REVERSE_SYNTHID_DIR: /opt/reverse-synthid
     volumes:
       - synthid-cache:/home/scorer/.cache/huggingface
+    # wr-core advertises scorers.synthid_http purely from
+    # WATERMARKS_SYNTHID_SCORER_URL being set, so a sidecar that does not come
+    # back after a daemon restart leaves the core reporting a scorer that
+    # every request then fails against. Match wr-core's own policy.
+    restart: unless-stopped
 
 volumes:
   markllm-cache:
